@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f3d3e" />
+  <title>Politique de confidentialité — Cartelia</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="./index.html"><span class="brand__mark">✉</span> Cartelia</a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="./index.html">Accueil</a>
+    </nav>
+  </header>
+
+  <main class="container" style="max-width:820px;margin:40px auto;padding:0 20px;line-height:1.7">
+    <h1>Politique de confidentialité</h1>
+    <p><em>Dernière mise à jour : 18 décembre 2026.</em></p>
+
+    <p>Cartelia permet de créer des cartes de vœux digitales et imprimées. Cette politique explique quelles données sont traitées et pourquoi.</p>
+
+    <h2>1. Données que vous fournissez</h2>
+    <ul>
+      <li><strong>E-mail</strong> : saisi lors de la commande ou dans l’espace entreprise, utilisé pour vous identifier et transmettre la commande à Stripe.</li>
+      <li><strong>Adresse de livraison</strong> : uniquement si vous commandez une carte imprimée. Elle est transmise à Gelato pour l’expédition.</li>
+      <li><strong>Numéro Mobile Money</strong> : uniquement si vous choisissez ce moyen de paiement. Il est envoyé à l’opérateur (MTN, Orange Money ou Wave) pour la demande de paiement.</li>
+      <li><strong>Contacts d’entreprise</strong> : noms et e-mails saisis dans l’espace entreprise. Dans la version actuelle, ils servent à préparer un aperçu et ne déclenchent aucun envoi automatique.</li>
+      <li><strong>Créations</strong> : textes, couleurs, polices et photos que vous ajoutez à vos cartes.</li>
+    </ul>
+
+    <h2>2. Où sont stockées les données</h2>
+    <ul>
+      <li>Les créations en cours, le panier et les commandes de démonstration sont conservés dans le <strong>stockage local de votre navigateur</strong> (<code>localStorage</code>). Ils ne quittent pas votre appareil.</li>
+      <li>Les visuels destinés à l’impression sont envoyés vers un bucket public <strong>Supabase Storage</strong> afin que Gelato puisse les télécharger. L’URL du visuel est donc accessible à quiconque la connaît : n’y placez pas d’information sensible.</li>
+      <li>Les paiements carte sont gérés par <strong>Stripe</strong>. Les données bancaires ne transitent jamais par Cartelia et ne sont pas stockées par nos soins.</li>
+      <li>Les statuts de paiement sont enregistrés dans <strong>Supabase</strong> (tables <code>stripe_payments</code> et <code>momo_payments</code>) pour servir de preuve de transaction.</li>
+      <li>L’impression et l’expédition sont réalisées par <strong>Gelato</strong>, qui reçoit le visuel et l’adresse de livraison.</li>
+    </ul>
+
+    <h2>3. Finalités</h2>
+    <p>Les données sont utilisées uniquement pour : créer vos cartes, encaisser les commandes, lancer l’impression, expédier les cartes physiques et tenir une preuve des paiements.</p>
+
+    <h2>4. Cookies et technologie hors ligne</h2>
+    <p>Cartelia n’utilise pas de cookies publicitaires. Une application web installable (PWA) et un service worker mettent en cache les fichiers de l’interface pour permettre un fonctionnement hors ligne. Ce cache peut être supprimé à tout moment depuis les paramètres de votre navigateur.</p>
+
+    <h2>5. Conservation</h2>
+    <p>Les données locales restent sur votre appareil jusqu’à ce que vous les effaciez. Les enregistrements de paiement sont conservés aussi longtemps que nécessaire pour la comptabilité et la gestion des litiges, conformément aux obligations légales applicables.</p>
+
+    <h2>6. Vos droits</h2>
+    <p>Selon votre pays, vous pouvez demander l’accès, la rectification, l’effacement ou l’export de vos données, ainsi que vous opposer à certains traitements. Pour cela, utilisez le moyen de contact indiqué ci-dessous.</p>
+
+    <h2>7. Destinataires</h2>
+    <p>Stripe (paiements), Supabase (stockage des visuels et des statuts), Gelato (impression et livraison) et, le cas échéant, l’opérateur Mobile Money choisi. Ces prestataires agissent selon leurs propres politiques de confidentialité.</p>
+
+    <h2>8. Modifications</h2>
+    <p>Cette politique pourra être mise à jour. La date de dernière mise à jour figurera toujours en haut de cette page.</p>
+
+    <h2>9. Contact</h2>
+    <p>Pour toute question relative à vos données : <a href="mailto:contact@cartelia.example">contact@cartelia.example</a>.</p>
+    <p><strong>À remplacer avant publication :</strong> adresse e-mail réelle et mentions légales de l’entité éditrice (nom, adresse, numéro d’entreprise).</p>
+
+    <p><a href="./index.html">← Retour à Cartelia</a></p>
+  </main>
+</body>
+</html>

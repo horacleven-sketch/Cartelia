@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Cartelia : créez des cartes de vœux personnalisées en 2 minutes. Digital ou imprimé, pour particuliers et entreprises." />
+  <meta name="theme-color" content="#0f3d3e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cartelia" />
+  <title>Cartelia — La carte parfaite, en 2 minutes</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <!-- Remplacer le domaine de og:image par ton URL publique lors du déploiement. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Cartelia — La carte parfaite, en 2 minutes" />
+  <meta property="og:description" content="Créez des cartes de vœux digitales ou imprimées, pour particuliers et entreprises." />
+  <meta property="og:image" content="https://cartelia.vercel.app/playstore/feature-graphic.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="demo-banner" id="demoBanner">
+    <span class="demo-banner__dot"></span>
+    Prototype MVP — paiements, impression et envoi d’e-mails en <strong>mode démo</strong>. Voir le README pour brancher Stripe, Gelato et Supabase.
+  </div>
+
+  <header class="header">
+    <a class="brand" href="#accueil" aria-label="Cartelia, accueil">
+      <span class="brand__mark">✉</span>
+      <span>Cartelia</span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#occasions">Occasions</a>
+      <a href="#createur">Créer</a>
+      <a href="#entreprises">Entreprises</a>
+      <a href="#tarifs">Tarifs</a>
+    </nav>
+    <div class="header__actions">
+      <button class="btn btn--ghost btn--small" data-open-business>Espace entreprise</button>
+      <button class="btn btn--primary btn--small" data-open-editor>Créer une carte</button>
+      <button class="cart-button" data-open-cart aria-label="Ouvrir le panier">
+        🛒 <span id="cartCount" class="cart-button__count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="accueil" class="hero">
+      <div class="hero__glow hero__glow--one"></div>
+      <div class="hero__glow hero__glow--two"></div>
+      <div class="container hero__inner">
+        <div class="hero__copy">
+          <span class="eyebrow">Cartes de vœux · Digital & imprimé</span>
+          <h1>La carte parfaite,<br /><em>en 2 minutes.</em></h1>
+          <p class="lead">
+            Noël, mariage, nouvel an, naissance, remerciements… Créez une carte élégante,
+            téléchargez-la instantanément ou faites-la imprimer sans stock. Et si vous êtes une
+            entreprise, envoyez vos vœux à toute votre équipe en une seule fois.
+          </p>
+          <div class="hero__cta">
+            <button class="btn btn--primary btn--large" data-open-editor>Créer ma carte gratuitement</button>
+            <button class="btn btn--outline btn--large" data-open-business>Voir l’offre entreprise</button>
+          </div>
+          <div class="hero__proof">
+            <span>✓ Sans compte requis</span>
+            <span>✓ Paiement sécurisé</span>
+            <span>✓ Impression à la demande</span>
+          </div>
+        </div>
+        <div class="hero__visual" aria-hidden="true">
+          <div class="mini-card mini-card--back"></div>
+          <div class="mini-card mini-card--middle"></div>
+          <div class="mini-card mini-card--front">
+            <span class="mini-card__icon">✦</span>
+            <strong>Joyeux Noël</strong>
+            <span>Que cette année vous apporte tout ce que vous souhaitez.</span>
+            <small>Avec toute mon affection</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OCCASIONS -->
+    <section id="occasions" class="section">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">Toutes les occasions</span>
+          <h2>Une carte pour chaque moment qui compte</h2>
+          <p>Choisissez une occasion, on s’occupe du reste.</p>
+        </div>
+        <div id="occasionGrid" class="occasion-grid"></div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="createur" class="section section--tinted">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">Le créateur</span>
+          <h2>3 étapes, zéro prise de tête</h2>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <span class="step__number">01</span>
+            <h3>Choisissez</h3>
+            <p>Une occasion, un modèle, vos couleurs. Ajoutez une photo si vous voulez.</p>
+          </article>
+          <article class="step">
+            <span class="step__number">02</span>
+            <h3>Personnalisez</h3>
+            <p>Écrivez votre message, voyez le rendu en direct sur l’aperçu.</p>
+          </article>
+          <article class="step">
+            <span class="step__number">03</span>
+            <h3>Envoyez ou imprimez</h3>
+            <p>Téléchargez en PNG, imprimez en PDF, ou commandez une carte physique.</p>
+          </article>
+        </div>
+        <div class="center">
+          <button class="btn btn--primary btn--large" data-open-editor>Ouvrir le créateur</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUSINESS -->
+    <section id="entreprises" class="section">
+      <div class="container business-block">
+        <div class="business-block__copy">
+          <span class="eyebrow">Espace entreprise</span>
+          <h2>Vos vœux à 200 personnes,<br />sans perdre 3 heures</h2>
+          <p>
+            Importez votre carnet d’adresses, ajoutez votre logo, personnalisez le message et
+            planifiez l’envoi. Vous récupérez une facture propre pour la comptabilité.
+          </p>
+          <ul class="checklist">
+            <li>Envoi groupé avec logo et signature</li>
+            <li>Import CSV de contacts</li>
+            <li>Planification de date</li>
+            <li>Facture annuelle automatique</li>
+          </ul>
+          <button class="btn btn--primary btn--large" data-open-business>Découvrir l’offre entreprise</button>
+        </div>
+        <div class="business-block__visual">
+          <div class="fake-panel">
+            <div class="fake-panel__bar"><span></span><span></span><span></span></div>
+            <div class="fake-panel__body">
+              <div class="fake-row fake-row--title">Vœux 2027 — Équipe & clients</div>
+              <div class="fake-row">Contacts importés <strong>187</strong></div>
+              <div class="fake-row">Envoi prévu <strong>24 déc. 2026</strong></div>
+              <div class="fake-row">Abonnement <strong>590 € / an</strong></div>
+              <div class="fake-button">✓ Tout est prêt</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="tarifs" class="section section--tinted">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">Tarifs simples</span>
+          <h2>Payez seulement ce dont vous avez besoin</h2>
+        </div>
+        <div class="pricing">
+          <article class="price-card">
+            <h3>Découverte</h3>
+            <div class="price-card__price">0 €</div>
+            <p>Créez et téléchargez vos cartes pour tester.</p>
+            <ul>
+              <li>Éditeur complet</li>
+              <li>Export PNG & PDF</li>
+              <li>Modèles de base</li>
+            </ul>
+            <button class="btn btn--outline" data-open-editor>Commencer</button>
+          </article>
+          <article class="price-card price-card--featured">
+            <span class="price-card__badge">Le plus choisi</span>
+            <h3>Particulier</h3>
+            <div class="price-card__price">2,90 €<small>/ carte</small></div>
+            <p>Carte digitale instantanée ou imprimée.</p>
+            <ul>
+              <li>Tous les modèles</li>
+              <li>Photo & couleurs illimitées</li>
+              <li>Impression à la demande 4,90 €</li>
+              <li>Pack 5 cartes : 9,90 €</li>
+            </ul>
+            <button class="btn btn--primary" data-open-editor>Créer une carte</button>
+          </article>
+          <article class="price-card">
+            <h3>Entreprise</h3>
+            <div class="price-card__price">590 €<small>/ an</small></div>
+            <p>Pour les équipes, agences et commerçants.</p>
+            <ul>
+              <li>Envois groupés illimités</li>
+              <li>Logo & signature personnalisés</li>
+              <li>Import CSV & planification</li>
+              <li>Facture annuelle incluse</li>
+            </ul>
+            <button class="btn btn--outline" data-open-business>Ouvrir l’espace entreprise</button>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div>
+        <a class="brand" href="#accueil"><span class="brand__mark">✉</span> Cartelia</a>
+        <p>La carte parfaite, en 2 minutes.</p>
+      </div>
+      <div class="footer__links">
+        <a href="#occasions">Occasions</a>
+        <a href="#createur">Créateur</a>
+        <a href="#entreprises">Entreprises</a>
+        <a href="#tarifs">Tarifs</a>
+        <a href="privacy-policy.html">Confidentialité</a>
+      </div>
+      <small>© 2026 Cartelia — Disponible sur le Web, Android et iOS</small>
+    </div>
+  </footer>
+
+  <!-- EDITOR -->
+  <div id="editor" class="overlay" hidden>
+    <div class="editor">
+      <header class="editor__header">
+        <div>
+          <strong>Le créateur</strong>
+          <span>Éditez votre carte en direct</span>
+        </div>
+        <button class="icon-btn" data-close-editor aria-label="Fermer le créateur">✕</button>
+      </header>
+      <div class="editor__body">
+        <aside class="editor__controls">
+          <div class="control-group">
+            <label>Occasion</label>
+            <div id="editorOccasions" class="chip-row"></div>
+          </div>
+
+          <div class="control-group">
+            <label>Modèle</label>
+            <div id="templateList" class="template-list"></div>
+          </div>
+
+          <div class="control-group">
+            <label for="cardTitle">Titre</label>
+            <input id="cardTitle" type="text" maxlength="40" placeholder="Joyeux Noël" />
+          </div>
+
+          <div class="control-group">
+            <label for="cardMessage">Message</label>
+            <textarea id="cardMessage" rows="4" maxlength="220" placeholder="Votre message…"></textarea>
+          </div>
+
+          <div class="control-group">
+            <label for="cardSignature">Signature</label>
+            <input id="cardSignature" type="text" maxlength="40" placeholder="Avec toute mon affection" />
+          </div>
+
+          <div class="control-group">
+            <label>Style</label>
+            <select id="cardFont">
+              <option value="elegant">Élégant (serif)</option>
+              <option value="modern">Moderne (sans-serif)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label>Photo (facultatif)</label>
+            <div class="photo-actions">
+              <label class="btn btn--outline btn--small" for="photoInput">📷 Ajouter une photo</label>
+              <input id="photoInput" type="file" accept="image/*" hidden />
+              <button class="btn btn--ghost btn--small" id="removePhoto" type="button">Retirer</button>
+            </div>
+          </div>
+
+          <div class="control-group control-group--colors">
+            <div>
+              <label for="bgColor">Fond</label>
+              <input id="bgColor" type="color" />
+            </div>
+            <div>
+              <label for="accentColor">Accent</label>
+              <input id="accentColor" type="color" />
+            </div>
+            <div>
+              <label for="textColor">Texte</label>
+              <input id="textColor" type="color" />
+            </div>
+          </div>
+        </aside>
+
+        <section class="editor__preview">
+          <div class="preview-frame">
+            <canvas id="cardCanvas" width="1200" height="840" aria-label="Aperçu de votre carte"></canvas>
+          </div>
+          <div class="preview-actions">
+            <div class="format-switch" role="group" aria-label="Format de commande">
+              <label><input type="radio" name="format" value="digital" checked /> Digital — 2,90 €</label>
+              <label><input type="radio" name="format" value="print" /> Imprimé — 4,90 €</label>
+            </div>
+            <div class="preview-actions__buttons">
+              <button class="btn btn--ghost" id="downloadPng">⬇ PNG</button>
+              <button class="btn btn--ghost" id="printPdf">🖨 Imprimer / PDF</button>
+              <button class="btn btn--ghost" id="emailCard">✉ E-mail</button>
+              <button class="btn btn--primary" id="addToCart">Ajouter au panier</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- CART DRAWER -->
+  <div id="cartBackdrop" class="backdrop" hidden></div>
+  <aside id="cartDrawer" class="drawer" hidden aria-label="Panier">
+    <header class="drawer__header">
+      <strong>Votre panier</strong>
+      <button class="icon-btn" data-close-cart aria-label="Fermer le panier">✕</button>
+    </header>
+    <div id="cartItems" class="drawer__items"></div>
+    <footer class="drawer__footer">
+      <div class="drawer__total"><span>Total</span><strong id="cartTotal">0,00 €</strong></div>
+      <button class="btn btn--primary btn--block" id="checkoutBtn" disabled>Passer commande</button>
+      <small>Paiement de démonstration — aucun débit réel.</small>
+    </footer>
+  </aside>
+
+  <!-- BUSINESS MODAL -->
+  <div id="businessModal" class="overlay" hidden>
+    <div class="modal">
+      <header class="modal__header">
+        <div><strong>Espace entreprise</strong><span>Préparer un envoi groupé</span></div>
+        <button class="icon-btn" data-close-business aria-label="Fermer">✕</button>
+      </header>
+      <div class="modal__body business-form">
+        <div class="business-form__fields">
+          <label>Nom de l’entreprise<input id="bizName" type="text" placeholder="Atelier Dupont" /></label>
+          <label>E-mail de contact<input id="bizEmail" type="email" placeholder="bonjour@exemple.fr" /></label>
+          <label>Logo (facultatif)<input id="bizLogo" type="file" accept="image/*" /></label>
+          <label>Message des vœux<textarea id="bizMessage" rows="3">Toute l’équipe vous souhaite une merveilleuse année !</textarea></label>
+          <label>Date d’envoi<input id="bizDate" type="date" /></label>
+          <label>Contacts (un par ligne : Nom,email)<textarea id="bizContacts" rows="5" placeholder="Marie,marie@exemple.fr&#10;Paul,paul@exemple.fr"></textarea></label>
+          <button class="btn btn--ghost btn--small" id="previewBiz">Mettre à jour l’aperçu</button>
+        </div>
+        <div class="business-form__preview">
+          <canvas id="bizCanvas" width="800" height="560" aria-label="Aperçu de la carte entreprise"></canvas>
+          <div class="biz-summary">
+            <div><span>Contacts détectés</span><strong id="bizCount">0</strong></div>
+            <div><span>Abonnement</span><strong>590 € / an</strong></div>
+          </div>
+          <button class="btn btn--primary btn--block" id="sendBiz">Préparer l’envoi (démo)</button>
+          <button class="btn btn--outline btn--block" id="subscribeBiz">S’abonner — 590 €/an</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT MODAL -->
+  <div id="checkoutModal" class="overlay" hidden>
+    <div class="modal modal--small">
+      <header class="modal__header">
+        <div><strong>Commande</strong><span>Mode démonstration</span></div>
+        <button class="icon-btn" data-close-checkout aria-label="Fermer">✕</button>
+      </header>
+      <div class="modal__body">
+        <p>Récapitulatif : <strong id="checkoutSummary">0 carte(s)</strong></p>
+        <p class="checkout-total">Total : <strong id="checkoutTotal">0,00 €</strong></p>
+
+        <div class="payment-methods" role="group" aria-label="Moyen de paiement">
+          <label><input type="radio" name="payMethod" value="card" checked /> 💳 Carte bancaire</label>
+          <label id="momoOption"><input type="radio" name="payMethod" value="momo" /> 📱 Mobile Money</label>
+        </div>
+
+        <div id="momoBlock" class="checkout-fields" hidden>
+          <label>Opérateur
+            <select id="momoProvider">
+              <option value="mtn">MTN Mobile Money</option>
+              <option value="orange">Orange Money</option>
+              <option value="wave">Wave</option>
+            </select>
+          </label>
+          <label>Numéro Mobile Money<input id="momoPhone" type="tel" placeholder="+225 07 00 00 00 00" /></label>
+          <small>Vous recevrez une demande de paiement sur votre téléphone.</small>
+        </div>
+
+        <div class="checkout-fields">
+          <label>Votre e-mail<input id="checkoutEmail" type="email" placeholder="vous@exemple.fr" /></label>
+        </div>
+
+        <div id="shippingBlock" class="shipping-block" hidden>
+          <strong>Livraison de la carte imprimée</strong>
+          <div class="shipping-grid">
+            <label>Nom complet<input id="shipName" type="text" placeholder="Marie Dupont" /></label>
+            <label>Adresse<input id="shipAddress" type="text" placeholder="12 rue des Fleurs" /></label>
+            <label>Code postal<input id="shipPostal" type="text" placeholder="75001" /></label>
+            <label>Ville<input id="shipCity" type="text" placeholder="Paris" /></label>
+            <label>Pays
+              <select id="shipCountry">
+                <option value="FR">France</option>
+                <option value="BE">Belgique</option>
+                <option value="CH">Suisse</option>
+                <option value="LU">Luxembourg</option>
+                <option value="CA">Canada</option>
+                <option value="US">États-Unis</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="notice" id="checkoutNotice">
+          Stripe n’est pas encore configuré : cette commande reste en démonstration et aucun montant n’est débité.
+        </div>
+        <button class="btn btn--primary btn--block" id="confirmCheckout">Confirmer (démo)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

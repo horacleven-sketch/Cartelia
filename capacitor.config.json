@@ -1,0 +1,17 @@
+{
+  "appId": "com.cartelia.app",
+  "appName": "Cartelia",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
+  },
+  "logging": false,
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "backgroundColor": "#0f3d3e"
+    }
+  }
+}
