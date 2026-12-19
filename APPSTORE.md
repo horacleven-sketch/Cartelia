@@ -9,15 +9,15 @@
 Apple impose **l’In-App Purchase (StoreKit)** pour les **biens et services numériques** consommés dans l’application.
 
 Dans Cartelia :
-- La **carte imprimée** est un bien physique → Stripe est acceptable.
-- La **carte digitale** est un bien numérique → un paiement Stripe dans l’app iOS risque d’être **refusé en review**.
+- La **carte imprimée** est un bien physique → FedaPay est acceptable.
+- La **carte digitale** est un bien numérique → un paiement FedaPay dans l’app iOS risque d’être **refusé en review**.
 
 Trois solutions possibles :
 
 | Option | Description |
 |---|---|
 | **A. App iOS créateur + achat sur le web** | L’app crée la carte, l’achat se fait dans le navigateur/PWA. Simple, mais l’utilisateur quitte l’app. |
-| **B. Cartes imprimées seulement dans l’app iOS** | Stripe reste utilisable car il s’agit d’un objet physique. Le digital reste vendu sur le web. |
+| **B. Cartes imprimées seulement dans l’app iOS** | FedaPay reste utilisable car il s’agit d’un objet physique. Le digital reste vendu sur le web. |
 | **C. Ajouter StoreKit** | Brancher les achats natifs Apple pour les cartes digitales (commission Apple 15 à 30 %). Travail supplémentaire. |
 
 👉 Pour une mise en ligne rapide et mondiale, l’option **A** est la plus sûre. Le guide ci-dessous correspond à cette approche.
@@ -97,4 +97,4 @@ Dans App Store Connect → **TestFlight**, ajoute tes testeurs internes, puis ex
 
 - Active la **localisation** de la fiche (français, anglais, espagnol, etc.) dans App Store Connect.
 - Vérifie que `PUBLIC_SITE_URL` et les endpoints de `config.js` pointent vers ton domaine HTTPS de production.
-- Pour accepter les paiements dans le monde entier, vérifie la liste des pays pris en charge par Stripe et Gelato.
+- Pour accepter les paiements dans le monde entier, vérifie la liste des pays pris en charge par FedaPay et Gelato.

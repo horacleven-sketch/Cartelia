@@ -19,24 +19,22 @@ create table if not exists public.momo_payments (
 -- La clé service_role contourne RLS : on active tout de même RLS pour la sécurité.
 alter table public.momo_payments enable row level security;
 
--- Preuves de paiement Stripe (webhook). Le retour navigateur ne fait pas foi.
-create table if not exists public.stripe_payments (
-  session_id text primary key,
-  payment_intent text,
-  mode text,
-  payment_status text,
+-- Preuves de paiement FedaPay (webhook). Le retour navigateur ne fait pas foi.
+create table if not exists public.fedapay_payments (
+  transaction_id text primary key,
+  provider text default 'fedapay',
+  reference text,
   status text,
-  amount_total bigint,
+  amount bigint,
   currency text,
   customer_email text,
-  event_type text,
+  event_name text,
   metadata jsonb default '{}'::jsonb,
-  refunded boolean default false,
   updated_at timestamptz
 );
-create index if not exists stripe_payments_payment_intent_idx
-  on public.stripe_payments (payment_intent);
-alter table public.stripe_payments enable row level security;
+create index if not exists fedapay_payments_status_idx
+  on public.fedapay_payments (status);
+alter table public.fedapay_payments enable row level security;
 
 -- Crée le bucket public pour les visuels d’impression.
 insert into storage.buckets (id, name, public)

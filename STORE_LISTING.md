@@ -25,9 +25,9 @@ Cartelia transforme vos idees en cartes de voeux personnalisees en moins de deux
 - Carte digitale a telecharger ou a envoyer par e-mail.
 - Carte imprimee livree a la demande, sans stock.
 - Espace entreprise : logo, contacts, envoi groupe et abonnement annuel.
-- Paiement par carte bancaire securise, avec option Mobile Money selon votre pays.
+- Paiement par carte / Mobile Money securise, avec option Mobile Money selon votre pays.
 
-Creez votre carte, ajoutez-la au panier et Payez avec Stripe. Les cartes imprimees sont produites et expediees par Gelato apres paiement.
+Creez votre carte, ajoutez-la au panier et Payez avec FedaPay. Les cartes imprimees sont produites et expediees par Gelato apres paiement.
 
 Politique de confidentialite : https://TON-DOMAINE/privacy-policy.html
 ```
@@ -59,7 +59,7 @@ Cartelia turns your ideas into personalized greeting cards in under two minutes.
 - Business space: logo, contact import, bulk greetings and annual subscription.
 - Secure card payment, with Mobile Money as an option in supported countries.
 
-Create your card, add it to your cart and check out with Stripe. Printed cards are produced and shipped by Gelato after payment.
+Create your card, add it to your cart and check out with FedaPay. Printed cards are produced and shipped by Gelato after payment.
 
 Privacy policy: https://TON-DOMAINE/privacy-policy.html
 ```

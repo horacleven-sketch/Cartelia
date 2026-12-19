@@ -38,7 +38,7 @@ Fichiers : `manifest.webmanifest`, `sw.js`, `icon-192.png`, `apple-touch-icon.pn
 
 Google et Apple imposent leur système de paiement intégré pour les **biens numériques** achetés **dans l’application** :
 
-- ✅ **Carte imprimée** = objet physique → Stripe / Mobile Money acceptés.
+- ✅ **Carte imprimée** = objet physique → FedaPay / Mobile Money acceptés.
 - ⚠️ **Carte digitale** = bien numérique → nécessite Google Play Billing / Apple In-App Purchase dans une app native.
 
 Conséquence pratique :
@@ -47,15 +47,15 @@ Conséquence pratique :
 |---|---|
 | **Recommandée** | Applications natives = **créateur + cartes imprimées**. Achat des cartes digitales sur le site/PWA. |
 | Alternative | Ajouter StoreKit (iOS) et Play Billing (Android) pour vendre les cartes digitales nativement, avec commission 15–30 %. |
-| PWA seule | Aucune restriction de store, Stripe fonctionne normalement sur le web. |
+| PWA seule | Aucune restriction de store, FedaPay fonctionne normalement sur le web. |
 
-Les functions Stripe actuelles restent valables pour le **web** et pour les **cartes physiques** dans les apps.
+Les functions FedaPay actuelles restent valables pour le **web** et pour les **cartes physiques** dans les apps.
 
 ---
 
 ## 4. Limites géographiques à connaître
 
-- **Stripe** n’est pas disponible dans tous les pays. Vérifie la liste des pays pris en charge avant de promettre « partout ».
+- **FedaPay** n’est pas disponible dans tous les pays. Vérifie la liste des pays pris en charge avant de promettre « partout ».
 - **Mobile Money** dépend de l’opérateur : MTN, Orange Money et Wave ne couvrent pas les mêmes zones.
 - **Gelato** imprime et expédie selon son catalogue de pays/produits : vérifie le `GELATO_PRODUCT_UID` et les zones de livraison.
 - **App Store / Play Store** sont accessibles dans la plupart des pays, mais les prix et moyens de paiement varient selon la boutique.

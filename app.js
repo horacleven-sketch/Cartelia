@@ -7,7 +7,13 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const CONFIG = window.CARTELIA_CONFIG || {};
-  const stripeEnabled = () => Boolean(String(CONFIG.checkoutEndpoint || "").trim());
+  const paymentEnabled = () => Boolean(String(CONFIG.checkoutEndpoint || "").trim());
+
+  function money(n) {
+    const currency = (CONFIG.currency || "XOF").toUpperCase();
+    if (currency === "XOF") return Math.round(n).toLocaleString("fr-FR") + " F CFA";
+    return Number(n).toFixed(2).replace(".", ",") + " €";
+  }
 
   /* ------------------------------- Données ------------------------------- */
 
@@ -63,7 +69,7 @@
     { id: "frame", name: "Cadre doré", motif: "frame" }
   ];
 
-  const PRICES = { digital: 2.9, print: 4.9 };
+  const PRICES = { digital: 2000, print: 3000, subscription: 350000 }; // XOF
 
   /* ------------------------------ État ---------------------------------- */
 
@@ -418,7 +424,7 @@
     renderCart();
   }
 
-  function formatEuro(n) {
+  function formatEuro(n) { return money(n); }
     return n.toFixed(2).replace(".", ",") + " €";
   }
 
@@ -431,7 +437,7 @@
     const count = $("#cartCount");
     if (!box || !count) return;
     count.textContent = state.cart.reduce((n, i) => n + i.qty, 0);
-    $("#cartTotal").textContent = formatEuro(cartTotal());
+    $("#cartTotal").textContent = money(cartTotal());
     $("#checkoutBtn").disabled = state.cart.length === 0;
 
     if (!state.cart.length) {
@@ -450,7 +456,7 @@
             <button type="button" data-qty="remove" data-index="${index}">Supprimer</button>
           </div>
         </div>
-        <div class="cart-item__price">${formatEuro(item.price * item.qty)}</div>
+        <div class="cart-item__price">${money(item.price * item.qty)}</div>
       </div>`).join("");
   }
 
@@ -470,7 +476,8 @@
   }
 
   async function startCheckout(payload) {
-    if (!stripeEnabled()) return null;
+  async function startCheckout(payload) {
+    if (!paymentEnabled()) return null;
     const response = await fetch(CONFIG.checkoutEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -479,11 +486,10 @@
     let data;
     try { data = await response.json(); }
     catch (_) { throw new Error("Réponse invalide du serveur de paiement."); }
-    if (!response.ok || !data.url) throw new Error(data.error || "Impossible de créer la session Stripe.");
+    if (!response.ok || !data.url) throw new Error(data.error || "Impossible de créer le paiement.");
     window.location.href = data.url;
     return data;
   }
-
   function readShipping() {
     const fullName = $("#shipName").value.trim();
     const parts = fullName.split(/\s+/).filter(Boolean);
@@ -777,7 +783,7 @@
         $("#momoBlock").hidden = method !== "momo";
         $("#confirmCheckout").textContent = method === "momo"
           ? "Payer par Mobile Money"
-          : (stripeEnabled() ? "Payer avec Stripe" : "Confirmer (démo)");
+          : (paymentEnabled() ? "Payer maintenant" : "Confirmer (démo)");
       });
     });
 
@@ -796,7 +802,7 @@
     $("#checkoutBtn").addEventListener("click", () => {
       const n = state.cart.reduce((s, i) => s + i.qty, 0);
       $("#checkoutSummary").textContent = n + " carte(s)";
-      $("#checkoutTotal").textContent = formatEuro(cartTotal());
+      $("#checkoutTotal").textContent = money(cartTotal());
       $("#shippingBlock").hidden = !state.cart.some(i => i.format === "print");
       const last = JSON.parse(localStorage.getItem("cartelia_last_order") || "{}");
       if (!$("#checkoutEmail").value && last.email) $("#checkoutEmail").value = last.email;
@@ -811,15 +817,15 @@
       if (method === "momo") {
         if (!CONFIG.momoEndpoint) { toast("Mobile Money n’est pas encore configuré."); return; }
         if (!$("#momoPhone").value.trim()) { toast("Renseignez votre numéro Mobile Money."); return; }
-      } else if (!stripeEnabled()) {
+      } else if (!paymentEnabled()) {
         demoCheckout();
         return;
       }
 
       const button = $("#confirmCheckout");
-      const originalLabel = method === "momo" ? "Payer par Mobile Money" : (stripeEnabled() ? "Payer avec Stripe" : "Confirmer (démo)");
+      const originalLabel = method === "momo" ? "Payer par Mobile Money" : (paymentEnabled() ? "Payer maintenant" : "Confirmer (démo)");
       button.disabled = true;
-      button.textContent = method === "momo" ? "Demande envoyée…" : "Redirection vers Stripe…";
+      button.textContent = method === "momo" ? "Demande envoyée..." : "Redirection vers le paiement sécurisé...";
 
       try {
         let items = state.cart.map(i => ({ ...i }));
@@ -834,7 +840,7 @@
           const result = await startMobileMoney({
             provider,
             amount: cartTotal(),
-            currency: CONFIG.momoCurrency || "EUR",
+            currency: CONFIG.momoCurrency || "XOF",
             phone: $("#momoPhone").value.trim(),
             email,
             items: items.map(cleanItem),
@@ -917,14 +923,14 @@
     });
 
     $("#subscribeBiz").addEventListener("click", async () => {
-      if (!stripeEnabled()) {
+      if (!paymentEnabled()) {
         saveBizLead("demo-abonnement");
-        toast("Stripe n’est pas configuré : abonnement enregistré en démo.");
+        toast("Paiement non configuré : abonnement enregistré en démo.");
         return;
       }
       const button = $("#subscribeBiz");
       button.disabled = true;
-      button.textContent = "Redirection vers Stripe…";
+        button.textContent = "Redirection vers le paiement...";
       try {
         await startCheckout({
           mode: "subscription",
@@ -934,7 +940,7 @@
       } catch (err) {
         toast(err.message || "Erreur de paiement.");
         button.disabled = false;
-        button.textContent = "S’abonner avec Stripe — 590 €/an";
+        button.textContent = "S'abonner — 350 000 F CFA/an";
       }
     });
   }
@@ -977,21 +983,21 @@
   }
 
   function configurePaymentUI() {
-    const live = stripeEnabled() || Boolean(CONFIG.momoEndpoint);
+    const live = paymentEnabled() || Boolean(CONFIG.momoEndpoint);
     const banner = $("#demoBanner");
     if (banner) banner.hidden = live;
 
     const notice = $("#checkoutNotice");
     const checkout = $("#confirmCheckout");
     const subscribe = $("#subscribeBiz");
-    if (stripeEnabled()) {
-      notice.textContent = "Vous serez redirigé vers Stripe. Aucun montant n’est débité avant confirmation sur la page de paiement.";
-      checkout.textContent = "Payer avec Stripe";
-      subscribe.textContent = "S’abonner avec Stripe — 590 €/an";
+    if (paymentEnabled()) {
+      notice.textContent = "Vous serez redirigé vers la page de paiement sécurisée (FedaPay). Aucun montant n'est débité avant confirmation.";
+      checkout.textContent = "Payer maintenant";
+      subscribe.textContent = "S'abonner — 350 000 F CFA/an";
     } else {
-      notice.textContent = "Stripe n’est pas encore configuré : cette commande reste en démonstration et aucun montant n’est débité.";
+      notice.textContent = "Le paiement n'est pas encore configuré : cette commande reste en démonstration et aucun montant n'est débité.";
       checkout.textContent = "Confirmer (démo)";
-      subscribe.textContent = "S’abonner — 590 €/an (démo)";
+      subscribe.textContent = "S'abonner — 350 000 F CFA/an (démo)";
     }
     const momoAvailable = Boolean(CONFIG.momoEndpoint);
     const option = $("#momoOption");

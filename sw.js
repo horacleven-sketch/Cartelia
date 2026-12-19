@@ -1,6 +1,6 @@
 /* Cartelia — Service Worker (installable hors ligne) */
 
-const CACHE = "cartelia-v3";
+const CACHE = "cartelia-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -39,7 +39,7 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
 
-  // config.js doit toujours être frais : c’est ici que l’on active Stripe / MoMo / Gelato.
+  // config.js doit toujours être frais : c’est ici que l’on active FedaPay / MoMo / Gelato.
   if (url.pathname.endsWith("/config.js")) {
     event.respondWith(
       fetch(request)

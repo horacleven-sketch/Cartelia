@@ -2,7 +2,7 @@
 
 ⚠️ **Je ne peux pas publier à ta place.** La publication demande un compte Google Play Developer (25 €), une clé de signature Android, une fiche store, une politique de confidentialité et une review de Google. En revanche, tout ce qui est préparé ici te permet d’arriver jusqu’au bouton « Publier ».
 
-⚠️ **Règle Google Play** : les biens numériques achetés dans l’app doivent utiliser **Google Play Billing**. Stripe reste valable pour les cartes physiques et sur le site/PWA. Voir `DISTRIBUTION.md` pour les stratégies.
+⚠️ **Règle Google Play** : les biens numériques achetés dans l’app doivent utiliser **Google Play Billing**. FedaPay reste valable pour les cartes physiques et sur le site/PWA. Voir `DISTRIBUTION.md` pour les stratégies.
 
 ---
 
@@ -79,8 +79,8 @@ Crée un keystore et garde-le précieusement (sans lui, tu ne pourras plus mettr
 
 ## Important avant publication
 
-- Remplace les URL de test Stripe / MoMo / Gelato par les URL de production.
-- Passe `STRIPE_SECRET_KEY`, `MOMO_*` et `GELATO_API_KEY` en mode live.
+- Remplace les URL de test FedaPay / MoMo / Gelato par les URL de production.
+- Passe `FEDAPAY_SECRET_KEY`, `MOMO_*` et `GELATO_API_KEY` en mode live.
 - Vérifie que `PUBLIC_SITE_URL` pointe vers ton domaine HTTPS.
 - Ajoute une politique de confidentialité (obligatoire dès que l’appli collecte e-mail/adresse/téléphone).
 - Teste le parcours complet : carte digitale, carte imprimée, paiement carte, paiement Mobile Money.

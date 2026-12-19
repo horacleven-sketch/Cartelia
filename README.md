@@ -2,7 +2,7 @@
 
 Application web (PWA) pour créer des cartes de vœux **digitales et imprimées**, vendues à des **particuliers** et à des **entreprises**.
 
-Paiement par **carte bancaire (Stripe), moyen principal**, et **Mobile Money en option** (MTN, Orange, Wave). Impression à la demande via **Gelato**, sans stock. Prête à être empaquetée pour le **Google Play Store** via Capacitor.
+Paiement par **carte / Mobile Money (FedaPay), moyen principal**, et **Mobile Money en option** (MTN, Orange, Wave). Impression à la demande via **Gelato**, sans stock. Prête à être empaquetée pour le **Google Play Store** via Capacitor.
 
 > Ouvre simplement `index.html` dans un navigateur. Aucune installation n’est nécessaire pour tester.
 
@@ -15,17 +15,17 @@ Paiement par **carte bancaire (Stripe), moyen principal**, et **Mobile Money en 
 - Éditeur en direct : texte, message, signature, police, couleurs, photo.
 - 6 ambiances décoratives.
 - Export PNG, impression/PDF, envoi par e-mail.
-- Panier avec quantités : digital 2,90 € / imprimé 4,90 €.
+- Panier avec quantités : digital 2 000 F CFA / imprimé 3 000 F CFA.
 - Adresse de livraison pour les cartes imprimées.
 
 ### Entreprises
 - Nom, logo, e-mail, message, date d’envoi.
 - Import de contacts (`Nom,email`, un par ligne).
 - Aperçu personnalisé et compteur de contacts.
-- Abonnement 590 €/an via Stripe.
+- Abonnement 350 000 F CFA/an via FedaPay.
 
 ### Paiements
-- **Carte bancaire** : Stripe Checkout, sélectionné par défaut, clé secrète côté serveur uniquement.
+- **Carte / Mobile Money** : FedaPay, sélectionné par défaut, clé secrète côté serveur uniquement.
 - **Mobile Money** : option secondaire avec choix de l’opérateur (MTN, Orange Money ou Wave), demande de paiement sur le téléphone puis vérification du statut.
 - Mode démo automatique tant que les endpoints ne sont pas configurés.
 
@@ -70,17 +70,17 @@ window.CARTELIA_CONFIG = {
 
 Tant qu’un endpoint est vide, la fonction correspondante reste en démo.
 
-Copie `.env.example` vers `.env.local` et renseigne les variables (Stripe, Supabase, Gelato, MoMo).
+Copie `.env.example` vers `.env.local` et renseigne les variables (FedaPay, Supabase, Gelato, MoMo).
 
 ### Supabase
 Exécute `supabase-setup.sql` dans l’éditeur SQL de ton projet. Cela crée :
 - le bucket public `cartelia-artwork`,
 - la table `momo_payments` pour suivre les paiements Mobile Money.
 
-### Stripe
-- Clé de test `cle-de-test`, carte de test `4242 4242 4242 4242`.
+### FedaPay
+- Clé de test `cle-de-test`, carte de test `les numéros de test FedaPay (sandbox)`.
 - Succès : `?paid=1&session_id={CHECKOUT_SESSION_ID}`.
-- En production, ajoute un webhook `checkout.session.completed`.
+- En production, ajoute un webhook `transaction.approved`.
 
 ### Gelato
 - API v4 : `https://order.gelatoapis.com/v4/orders`.
@@ -94,7 +94,7 @@ Trois opérateurs sont sélectionnables dans le panier : **MTN**, **Orange Money
 - **Orange / Wave** : renseigne les variables `ORANGE_*` / `WAVE_*` de `.env.example` avec les URL fournies par ton prestataire.
 - Le callback `api/momo-callback.js` reçoit POST/PUT, mais le statut est toujours reconfirmé via l’API de l’opérateur.
 - En production : environnement `production`, devise locale (XOF, XAF, GHS…), HTTPS obligatoire pour le callback.
-- Si tu ne veux accepter que la carte bancaire, laisse simplement `momoEndpoint` vide dans `config.js` : l’option peut être masquée.
+- Si tu ne veux accepter que la carte / Mobile Money, laisse simplement `momoEndpoint` vide dans `config.js` : l’option peut être masquée.
 
 ---
 
@@ -120,8 +120,8 @@ APPSTORE.md                       Guide App Store
 DISTRIBUTION.md                   Stratégie multi-boutiques et limites
 STORE_LISTING.md                  Fiches FR/EN prêtes à copier
 supabase-setup.sql                SQL Supabase
-api/create-checkout-session.js    Stripe Checkout
-api/stripe-webhook.js             Preuve de paiement Stripe (signature vérifiée)
+api/create-checkout-session.js    Paiement FedaPay (transaction + lien)
+api/fedapay-webhook.js             Preuve de paiement FedaPay (signature vérifiée)
 api/upload-artwork.js             Upload Supabase Storage
 api/fulfill-order.js              Commande Gelato
 api/momo-payment.js               Initiation MoMo
@@ -132,7 +132,6 @@ package.json                      Dépendances
 .env.example                      Variables à renseigner
 .vercelignore                     Protection des fichiers .env
 DEPLOY.md                         Guide de déploiement Vercel
-STRIPE_SETUP.md                   Création du compte Stripe et des clés
 PRODUCTION.md                     Passage du mode démo au mode réel
 switch-to-production.ps1          Script de basculement vers ton domaine
 ```
@@ -158,7 +157,7 @@ Il faut de la prospection : l’application ne vend pas toute seule.
 - **iOS** : `APPSTORE.md`, icône 1024 et captures dans `appstore/`.
 - **Autres boutiques** (Amazon, Huawei, Samsung) : voir `DISTRIBUTION.md`.
 
-⚠️ Google et Apple exigent leur paiement intégré pour les **cartes digitales** vendues dans une app native. Stripe reste valable sur le web et pour les **cartes imprimées**. Voir `DISTRIBUTION.md` pour les stratégies possibles.
+⚠️ Google et Apple exigent leur paiement intégré pour les **cartes digitales** vendues dans une app native. FedaPay reste valable sur le web et pour les **cartes imprimées**. Voir `DISTRIBUTION.md` pour les stratégies possibles.
 
 ---
 
@@ -167,10 +166,10 @@ Il faut de la prospection : l’application ne vend pas toute seule.
 - Je ne peux pas créer tes comptes de boutiques, signer les bundles ni soumettre les applications à leur place.
 - La publication iOS demande un Mac, Xcode et un compte Apple Developer payant.
 - L’interface est en français ; les fiches de stores sont fournies en français et en anglais (`STORE_LISTING.md`).
-- Stripe, Gelato et Mobile Money ont chacun des pays pris en charge : vérifie-les avant de promettre une couverture mondiale.
+- FedaPay, Gelato et Mobile Money ont chacun des pays pris en charge : vérifie-les avant de promettre une couverture mondiale.
 - Le suivi MoMo utilise Supabase comme base légère ; une vraie base de commandes serait à ajouter pour scaler.
-- Vérifie toujours le statut côté serveur avant de livrer (déjà fait pour MoMo et Stripe).
-- Le webhook Stripe est en place ; pense à renseigner `STRIPE_WEBHOOK_SECRET` et à l’activer dans le dashboard Stripe.
+- Vérifie toujours le statut côté serveur avant de livrer (déjà fait pour MoMo et FedaPay).
+- Le webhook FedaPay est en place ; pense à renseigner `FEDAPAY_WEBHOOK_SECRET` et à l’activer dans le dashboard FedaPay.
 
 ---
 

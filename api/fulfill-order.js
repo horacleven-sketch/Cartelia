@@ -2,7 +2,7 @@
    Cartelia — Finalisation après paiement : commande Gelato
 
    Accepte deux moyens de paiement :
-   - card  : vérification de la session Stripe
+   - card  : vérification de la transaction FedaPay
    - momo  : vérification du statut enregistré par le webhook MoMo
 
    Puis transmet les cartes imprimées à Gelato v4.
@@ -30,14 +30,18 @@ module.exports = async function handler(req, res) {
     const method = body.paymentMethod === "momo" ? "momo" : "card";
 
     if (method === "card") {
-      if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: "Stripe non configuré." });
-      const Stripe = require("stripe");
-      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-      const sessionId = String(body.sessionId || "");
-      if (!sessionId.startsWith("cs_")) return res.status(400).json({ error: "Session Stripe invalide." });
-      const session = await stripe.checkout.sessions.retrieve(sessionId);
-      if (session.payment_status !== "paid" && session.status !== "complete") {
-        return res.status(402).json({ error: "Paiement carte non confirmé." });
+      const secret = process.env.FEDAPAY_SECRET_KEY || "";
+      if (!secret) return res.status(503).json({ error: "FedaPay non configuré." });
+      const txId = String(body.sessionId || body.transactionId || body.referenceId || "").replace(/[^0-9]/g, "");
+      if (!txId) return res.status(400).json({ error: "Identifiant de transaction FedaPay manquant." });
+      const env = (process.env.FEDAPAY_ENV || "sandbox").toLowerCase();
+      const base = env === "live" ? "https://api.fedapay.com/v1" : "https://sandbox-api.fedapay.com/v1";
+      const r = await fetch(`${base}/transactions/${txId}`, { headers: { Authorization: `Bearer ${secret}` } });
+      const data = await r.json().catch(() => ({}));
+      const tx = data["v1/transaction"] || data.transaction || data;
+      if (!r.ok) return res.status(502).json({ error: "Vérification FedaPay impossible." });
+      if (String(tx.status || "").toLowerCase() !== "approved") {
+        return res.status(402).json({ error: "Paiement FedaPay non confirmé." });
       }
     } else {
       const referenceId = String(body.referenceId || "");

@@ -172,7 +172,7 @@ Text-At $c.G 'Adresse de livraison' 110 1120 34 $muted $false
 Fill-Rect $c.G 80 1250 920 120 $pale
 Text-Center $c.G 'Paiement securise - aucune donnee bancaire conservee ici' 100 1250 880 120 28 $teal $false
 Fill-Rect $c.G 80 1650 920 130 $teal
-Text-Center $c.G 'Payer avec Stripe' 80 1650 920 130 48 $white $true
+Text-Center $c.G 'Payer maintenant' 80 1650 920 130 48 $white $true
 Save-Canvas $c 'screenshot-paiement.png'
 
 # 5. Visuels App Store

@@ -24,7 +24,7 @@
 <body>
   <div class="demo-banner" id="demoBanner">
     <span class="demo-banner__dot"></span>
-    Prototype MVP — paiements, impression et envoi d’e-mails en <strong>mode démo</strong>. Voir le README pour brancher Stripe, Gelato et Supabase.
+    Prototype MVP — paiements en <strong>mode démo</strong>. Voir le README pour brancher FedaPay (Bénin), Gelato et Supabase.
   </div>
 
   <header class="header">
@@ -169,7 +169,7 @@
         <div class="pricing">
           <article class="price-card">
             <h3>Découverte</h3>
-            <div class="price-card__price">0 €</div>
+            <div class="price-card__price">0 F</div>
             <p>Créez et téléchargez vos cartes pour tester.</p>
             <ul>
               <li>Éditeur complet</li>
@@ -181,19 +181,19 @@
           <article class="price-card price-card--featured">
             <span class="price-card__badge">Le plus choisi</span>
             <h3>Particulier</h3>
-            <div class="price-card__price">2,90 €<small>/ carte</small></div>
+            <div class="price-card__price">2 000 F<small>/ carte</small></div>
             <p>Carte digitale instantanée ou imprimée.</p>
             <ul>
               <li>Tous les modèles</li>
               <li>Photo & couleurs illimitées</li>
-              <li>Impression à la demande 4,90 €</li>
-              <li>Pack 5 cartes : 9,90 €</li>
+              <li>Impression à la demande 3 000 F</li>
+              <li>Pack 5 cartes : 7 000 F</li>
             </ul>
             <button class="btn btn--primary" data-open-editor>Créer une carte</button>
           </article>
           <article class="price-card">
             <h3>Entreprise</h3>
-            <div class="price-card__price">590 €<small>/ an</small></div>
+            <div class="price-card__price">350 000 F<small>/ an</small></div>
             <p>Pour les équipes, agences et commerçants.</p>
             <ul>
               <li>Envois groupés illimités</li>
@@ -301,8 +301,8 @@
           </div>
           <div class="preview-actions">
             <div class="format-switch" role="group" aria-label="Format de commande">
-              <label><input type="radio" name="format" value="digital" checked /> Digital — 2,90 €</label>
-              <label><input type="radio" name="format" value="print" /> Imprimé — 4,90 €</label>
+              <label><input type="radio" name="format" value="digital" checked /> Digital — 2 000 F CFA</label>
+              <label><input type="radio" name="format" value="print" /> Imprimé — 3 000 F CFA</label>
             </div>
             <div class="preview-actions__buttons">
               <button class="btn btn--ghost" id="downloadPng">⬇ PNG</button>
@@ -325,7 +325,7 @@
     </header>
     <div id="cartItems" class="drawer__items"></div>
     <footer class="drawer__footer">
-      <div class="drawer__total"><span>Total</span><strong id="cartTotal">0,00 €</strong></div>
+      <div class="drawer__total"><span>Total</span><strong id="cartTotal">0 F CFA</strong></div>
       <button class="btn btn--primary btn--block" id="checkoutBtn" disabled>Passer commande</button>
       <small>Paiement de démonstration — aucun débit réel.</small>
     </footer>
@@ -352,10 +352,10 @@
           <canvas id="bizCanvas" width="800" height="560" aria-label="Aperçu de la carte entreprise"></canvas>
           <div class="biz-summary">
             <div><span>Contacts détectés</span><strong id="bizCount">0</strong></div>
-            <div><span>Abonnement</span><strong>590 € / an</strong></div>
+            <div><span>Abonnement</span><strong>350 000 F CFA / an</strong></div>
           </div>
           <button class="btn btn--primary btn--block" id="sendBiz">Préparer l’envoi (démo)</button>
-          <button class="btn btn--outline btn--block" id="subscribeBiz">S’abonner — 590 €/an</button>
+          <button class="btn btn--outline btn--block" id="subscribeBiz">S’abonner — 350 000 F CFA/an</button>
         </div>
       </div>
     </div>
@@ -370,10 +370,10 @@
       </header>
       <div class="modal__body">
         <p>Récapitulatif : <strong id="checkoutSummary">0 carte(s)</strong></p>
-        <p class="checkout-total">Total : <strong id="checkoutTotal">0,00 €</strong></p>
+        <p class="checkout-total">Total : <strong id="checkoutTotal">0 F CFA</strong></p>
 
         <div class="payment-methods" role="group" aria-label="Moyen de paiement">
-          <label><input type="radio" name="payMethod" value="card" checked /> 💳 Carte bancaire</label>
+          <label><input type="radio" name="payMethod" value="card" checked /> 💳 Carte / Mobile Money (FedaPay)</label>
           <label id="momoOption"><input type="radio" name="payMethod" value="momo" /> 📱 Mobile Money</label>
         </div>
 
@@ -414,7 +414,7 @@
         </div>
 
         <div class="notice" id="checkoutNotice">
-          Stripe n’est pas encore configuré : cette commande reste en démonstration et aucun montant n’est débité.
+          FedaPay n’est pas encore configuré : cette commande reste en démonstration et aucun montant n’est débité.
         </div>
         <button class="btn btn--primary btn--block" id="confirmCheckout">Confirmer (démo)</button>
       </div>

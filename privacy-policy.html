@@ -24,7 +24,7 @@
 
     <h2>1. Données que vous fournissez</h2>
     <ul>
-      <li><strong>E-mail</strong> : saisi lors de la commande ou dans l’espace entreprise, utilisé pour vous identifier et transmettre la commande à Stripe.</li>
+      <li><strong>E-mail</strong> : saisi lors de la commande ou dans l’espace entreprise, utilisé pour vous identifier et transmettre la commande à FedaPay.</li>
       <li><strong>Adresse de livraison</strong> : uniquement si vous commandez une carte imprimée. Elle est transmise à Gelato pour l’expédition.</li>
       <li><strong>Numéro Mobile Money</strong> : uniquement si vous choisissez ce moyen de paiement. Il est envoyé à l’opérateur (MTN, Orange Money ou Wave) pour la demande de paiement.</li>
       <li><strong>Contacts d’entreprise</strong> : noms et e-mails saisis dans l’espace entreprise. Dans la version actuelle, ils servent à préparer un aperçu et ne déclenchent aucun envoi automatique.</li>
@@ -35,8 +35,8 @@
     <ul>
       <li>Les créations en cours, le panier et les commandes de démonstration sont conservés dans le <strong>stockage local de votre navigateur</strong> (<code>localStorage</code>). Ils ne quittent pas votre appareil.</li>
       <li>Les visuels destinés à l’impression sont envoyés vers un bucket public <strong>Supabase Storage</strong> afin que Gelato puisse les télécharger. L’URL du visuel est donc accessible à quiconque la connaît : n’y placez pas d’information sensible.</li>
-      <li>Les paiements carte sont gérés par <strong>Stripe</strong>. Les données bancaires ne transitent jamais par Cartelia et ne sont pas stockées par nos soins.</li>
-      <li>Les statuts de paiement sont enregistrés dans <strong>Supabase</strong> (tables <code>stripe_payments</code> et <code>momo_payments</code>) pour servir de preuve de transaction.</li>
+      <li>Les paiements carte sont gérés par <strong>FedaPay</strong>. Les données bancaires ne transitent jamais par Cartelia et ne sont pas stockées par nos soins.</li>
+      <li>Les statuts de paiement sont enregistrés dans <strong>Supabase</strong> (tables <code>fedapay_payments</code> et <code>momo_payments</code>) pour servir de preuve de transaction.</li>
       <li>L’impression et l’expédition sont réalisées par <strong>Gelato</strong>, qui reçoit le visuel et l’adresse de livraison.</li>
     </ul>
 
@@ -53,7 +53,7 @@
     <p>Selon votre pays, vous pouvez demander l’accès, la rectification, l’effacement ou l’export de vos données, ainsi que vous opposer à certains traitements. Pour cela, utilisez le moyen de contact indiqué ci-dessous.</p>
 
     <h2>7. Destinataires</h2>
-    <p>Stripe (paiements), Supabase (stockage des visuels et des statuts), Gelato (impression et livraison) et, le cas échéant, l’opérateur Mobile Money choisi. Ces prestataires agissent selon leurs propres politiques de confidentialité.</p>
+    <p>FedaPay (paiements), Supabase (stockage des visuels et des statuts), Gelato (impression et livraison) et, le cas échéant, l’opérateur Mobile Money choisi. Ces prestataires agissent selon leurs propres politiques de confidentialité.</p>
 
     <h2>8. Modifications</h2>
     <p>Cette politique pourra être mise à jour. La date de dernière mise à jour figurera toujours en haut de cette page.</p>

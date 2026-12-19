@@ -48,10 +48,10 @@ $html = $html -replace 'https://cartelia\.vercel\.app/playstore/feature-graphic\
 
 Write-Host ""
 Write-Host "Configuration reel ecrite dans config.js" -ForegroundColor Green
-Write-Host "Bandeau demo masque, bouton 'Payer avec Stripe' active." -ForegroundColor Green
+Write-Host "Bandeau demo masque, bouton 'Payer maintenant' active." -ForegroundColor Green
 if (-not $enablePrint) {
   Write-Host "Impression non activee : reponds 'o' plus tard pour la carte imprimee." -ForegroundColor Yellow
 }
 Write-Host ""
-Write-Host "Rappel : STRIPE_SECRET_KEY et PUBLIC_SITE_URL doivent etre dans Vercel, puis redeploier."
+Write-Host "Rappel : FEDAPAY_SECRET_KEY, FEDAPAY_ENV et PUBLIC_SITE_URL doivent etre dans Vercel, puis redeploier."
 Write-Host "Puis : git add config.js index.html && git commit && git push"

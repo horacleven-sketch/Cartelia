@@ -2,7 +2,7 @@
   "name": "cartelia",
   "version": "0.1.0",
   "private": true,
-  "description": "Application de cartes de vœux digitales et imprimées avec Stripe, Mobile Money et Gelato",
+  "description": "Application de cartes de vœux digitales et imprimées avec FedaPay, Mobile Money et Gelato",
   "scripts": {
     "cap:sync": "cap sync",
     "cap:android": "cap open android",
@@ -10,9 +10,7 @@
     "cap:add:android": "cap add android",
     "cap:add:ios": "cap add ios"
   },
-  "dependencies": {
-    "stripe": "^17.0.0"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@capacitor/cli": "^6.0.0",
     "@capacitor/core": "^6.0.0",
