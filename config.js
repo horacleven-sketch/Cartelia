@@ -1,27 +1,12 @@
-/* ============================================================
-   Configuration Cartelia — FedaPay (Bénin / Afrique)
-
-   Laisse checkoutEndpoint vide pour rester en mode démonstration.
-   Une fois ton API déployée sur Vercel, colle son URL ici.
-   ============================================================ */
+﻿/* Configuration Cartelia - mode reel (FedaPay).
+   Les cles secretes restent sur Vercel, jamais dans ce fichier. */
 window.CARTELIA_CONFIG = {
-  // Paiement FedaPay (obligatoire pour encaisser)
-  checkoutEndpoint: "",
-
-  // Upload du visuel vers un stockage public (nécessaire pour Gelato)
+  checkoutEndpoint: "https://cartelia-dszm.vercel.app/api/create-checkout-session",
   uploadEndpoint: "",
-
-  // Création de la commande d’impression après paiement
   fulfillEndpoint: "",
-
-  // Mobile Money direct (optionnel, si tu préfères le flux MTN/Orange/Wave maison)
   momoEndpoint: "",
   momoStatusEndpoint: "",
   momoCurrency: "XOF",
-
-  // Devise affichée
   currency: "XOF",
-
-  // URL de retour après paiement.
-  siteUrl: ""
+  siteUrl: "https://cartelia-dszm.vercel.app"
 };
