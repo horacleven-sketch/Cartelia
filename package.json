@@ -2,7 +2,7 @@
   "name": "cartelia",
   "version": "0.1.0",
   "private": true,
-  "description": "Application de cartes de vœux digitales et imprimées avec FedaPay, Mobile Money et Gelato",
+  "description": "Application de cartes de vœux digitales et imprimées avec KkiaPay, Mobile Money et Gelato",
   "scripts": {
     "cap:sync": "cap sync",
     "cap:android": "cap open android",

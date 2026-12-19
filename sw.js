@@ -1,6 +1,6 @@
 /* Cartelia — Service Worker (installable hors ligne) */
 
-const CACHE = "cartelia-v4";
+const CACHE = "cartelia-v5";
 const ASSETS = [
   "./",
   "./index.html",

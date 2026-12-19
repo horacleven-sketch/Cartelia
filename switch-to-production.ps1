@@ -53,5 +53,5 @@ if (-not $enablePrint) {
   Write-Host "Impression non activee : reponds 'o' plus tard pour la carte imprimee." -ForegroundColor Yellow
 }
 Write-Host ""
-Write-Host "Rappel : FEDAPAY_SECRET_KEY, FEDAPAY_ENV et PUBLIC_SITE_URL doivent etre dans Vercel, puis redeploier."
+Write-Host "Rappel : KKIAPAY_PUBLIC_KEY, KKIAPAY_PRIVATE_KEY, KKIAPAY_SECRET, KKIAPAY_SANDBOX et PUBLIC_SITE_URL doivent etre dans Vercel, puis redeploier."
 Write-Host "Puis : git add config.js index.html && git commit && git push"

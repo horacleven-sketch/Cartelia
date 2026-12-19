@@ -428,7 +428,26 @@
     return n.toFixed(2).replace(".", ",") + " €";
   }
 
-  function cartTotal() {
+
+  function hasPrintItems() { return state.cart.some(i => i && i.format === "print"); }
+  function isSubscriptionOnly() { return state.cart.length > 0 && state.cart.every(i => i && i.format === "subscription"); }
+  function persistPendingOrder(method) {
+    try {
+      const last = JSON.parse(localStorage.getItem("cartelia_last_order") || "{}");
+      localStorage.setItem("cartelia_last_order", JSON.stringify({
+        ...last,
+        items: state.cart.map(i => ({ ...i })),
+        shipping: typeof readShipping === "function" ? readShipping() : (last.shipping || {}),
+        email: (#shipEmail && #shipEmail.value || last.email || ""),
+        method: method || "card",
+        status: "pending",
+        at: new Date().toISOString()
+      }));
+    } catch (_) {}
+  }
+  function confirmOrderDemo(message) { toast(message || "Mode démo."); demoCheckout(); }
+  function refreshCartUI() { renderCart(); }
+  async function handlePaidReturn() { return handlePaymentReturn(); }  function cartTotal() {
     return state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
   }
 
@@ -475,20 +494,99 @@
     toastTimer = setTimeout(() => el.classList.remove("is-visible"), 2800);
   }
 
-  async function startCheckout(payload) {
-  async function startCheckout(payload) {
-    if (!paymentEnabled()) return null;
-    const response = await fetch(CONFIG.checkoutEndpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+  function loadKkiapayScript() {
+    if (window.openKkiapayWidget && window.addSuccessListener) return Promise.resolve();
+    if (window.__kkiapayLoadingPromise) return window.__kkiapayLoadingPromise;
+    window.__kkiapayLoadingPromise = new Promise((resolve, reject) => {
+      const existing = document.querySelector('script[data-kkiapay-sdk]');
+      if (existing) { existing.addEventListener('load', () => resolve(), { once: true }); existing.addEventListener('error', () => reject(new Error("Impossible de charger KkiaPay.")), { once: true }); return; }
+      const s = document.createElement('script');
+      s.src = 'https://cdn.kkiapay.me/k.js'; s.async = true; s.dataset.kkiapaySdk = 'true';
+      s.onload = () => resolve(); s.onerror = () => reject(new Error("Impossible de charger KkiaPay."));
+      document.body.appendChild(s);
     });
-    let data;
-    try { data = await response.json(); }
-    catch (_) { throw new Error("Réponse invalide du serveur de paiement."); }
-    if (!response.ok || !data.url) throw new Error(data.error || "Impossible de créer le paiement.");
-    window.location.href = data.url;
-    return data;
+    return window.__kkiapayLoadingPromise;
+  }
+
+  function startKkiapayPayment(config) {
+    return new Promise(async (resolve, reject) => {
+      try {
+        await loadKkiapayScript();
+        if (typeof window.openKkiapayWidget !== 'function') throw new Error("Widget KkiaPay indisponible.");
+        let settled = false;
+        const cleanup = () => { try { window.removeKkiapayListener && window.removeKkiapayListener('success'); } catch (_) {} try { window.removeKkiapayListener && window.removeKkiapayListener('failed'); } catch (_) {} };
+        if (typeof window.addSuccessListener === 'function') window.addSuccessListener((resp) => { if (settled) return; settled = true; cleanup(); resolve(resp || {}); });
+        if (typeof window.addFailedListener === 'function') window.addFailedListener((err) => { if (settled) return; settled = true; cleanup(); reject(new Error((err && (err.message || err.reason)) || "Paiement annulé ou refusé.")); });
+        window.openKkiapayWidget({
+          amount: Number(config.amount || 0), key: config.key || CONFIG.kkiapayKey, sandbox: !!config.sandbox,
+          position: 'center', theme: '#d4a017', reason: config.reason || 'Cartelia',
+          name: config.name || '', email: config.email || '', phone: config.phone || '', data: config.data || '',
+          countries: config.countries || ['BJ']
+        });
+      } catch (e) { reject(e); }
+    });
+  }
+
+  async function startCheckout() {
+    const total = cartTotal();
+    if (!state.cart.length || total <= 0) { toast("Ton panier est vide."); return; }
+    const email = (($("#checkoutEmail") && $("#checkoutEmail").value) || "").trim();
+    const hasPrint = state.cart.some(i => i && i.format === "print");
+    if (hasPrint) {
+      const missing = [$("#shipName").value, $("#shipAddress").value, $("#shipPostal").value, $("#shipCity").value].some(v => !String(v||"").trim());
+      if (missing) { toast("Ajoute une adresse de livraison pour la carte imprimée."); return; }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast("L'adresse e-mail de livraison n'est pas valide."); return; }
+      if (!CONFIG.uploadEndpoint) { toast("Upload non configuré (uploadEndpoint). Impossible de préparer la carte imprimée."); return; }
+    }
+    if (!paymentEnabled()) { confirmOrderDemo("Paiement en mode démonstration : aucune transaction réelle n'a été effectuée."); return; }
+
+    $("#btnCheckout").disabled = true;
+    $("#btnCheckout").textContent = "Préparation du paiement...";
+    try {
+      let preparedItems = state.cart.map(i => ({ ...i }));
+      if (hasPrint) {
+        $("#btnCheckout").textContent = "Envoi du visuel...";
+        preparedItems = await uploadArtworkFor(preparedItems);
+      }
+
+      const endpoint = isSubscriptionOnly() ? (CONFIG.subscriptionEndpoint || CONFIG.checkoutEndpoint) : CONFIG.checkoutEndpoint;
+      if (!endpoint) throw new Error("Configuration paiement manquante.");
+      const payload = isSubscriptionOnly()
+        ? { mode: "subscription", plan: "business_annual", email: email || (($("#bizEmail")||{}).value || "").trim() }
+        : { items: preparedItems.map(i => ({ title: i.title, format: i.format, qty: i.qty })), email, meta: { source: "cartelia", hasPrint } };
+      const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Impossible de démarrer le paiement.");
+      if (!data.key && !CONFIG.kkiapayKey) throw new Error("Configuration KkiaPay manquante.");
+
+      try {
+        localStorage.setItem("cartelia_last_order", JSON.stringify({
+          items: preparedItems.map(cleanItem),
+          shipping: hasPrint ? readShipping() : { email },
+          email,
+          method: "card",
+          status: "pending",
+          at: new Date().toISOString()
+        }));
+      } catch (_) {}
+
+      $("#btnCheckout").textContent = "Ouverture du paiement...";
+      const resp = await startKkiapayPayment({ ...data, email, name: (data.name || (($("#shipName")||{}).value || "").trim()) });
+      const txId = resp && (resp.transactionId || resp.transaction_id || resp.id);
+      if (!txId) throw new Error("Identifiant de transaction KkiaPay manquant.");
+
+      $("#btnCheckout").textContent = "Vérification du paiement...";
+      const params = new URLSearchParams(window.location.search);
+      params.set('paid', '1'); params.set('provider', 'kkiapay'); params.set('session_id', String(txId));
+      window.history.replaceState({}, '', window.location.pathname + '?' + params.toString() + window.location.hash);
+      await handlePaidReturn();
+    } catch (err) {
+      console.error(err);
+      toast(err.message || "Paiement indisponible.");
+    } finally {
+      $("#btnCheckout").disabled = false;
+      refreshCartUI();
+    }
   }
   function readShipping() {
     const fullName = $("#shipName").value.trim();
@@ -810,69 +908,9 @@
     });
 
     $("#confirmCheckout").addEventListener("click", async () => {
-      const method = ($('input[name="payMethod"]:checked') || {}).value || "card";
-      const hasPrint = state.cart.some(i => i.format === "print");
-      if (!validateShipping(hasPrint)) return;
-
-      if (method === "momo") {
-        if (!CONFIG.momoEndpoint) { toast("Mobile Money n’est pas encore configuré."); return; }
-        if (!$("#momoPhone").value.trim()) { toast("Renseignez votre numéro Mobile Money."); return; }
-      } else if (!paymentEnabled()) {
-        demoCheckout();
-        return;
-      }
-
-      const button = $("#confirmCheckout");
-      const originalLabel = method === "momo" ? "Payer par Mobile Money" : (paymentEnabled() ? "Payer maintenant" : "Confirmer (démo)");
-      button.disabled = true;
-      button.textContent = method === "momo" ? "Demande envoyée..." : "Redirection vers le paiement sécurisé...";
-
-      try {
-        let items = state.cart.map(i => ({ ...i }));
-        if (items.some(i => i.format === "print")) items = await uploadArtworkFor(items);
-
-        const shipping = hasPrint ? readShipping() : { email: $("#checkoutEmail").value.trim() };
-        const email = $("#checkoutEmail").value.trim();
-        localStorage.setItem("cartelia_last_order", JSON.stringify({ items, shipping, email, method, status: "pending" }));
-
-        if (method === "momo") {
-          const provider = ($("#momoProvider") || {}).value || "mtn";
-          const result = await startMobileMoney({
-            provider,
-            amount: cartTotal(),
-            currency: CONFIG.momoCurrency || "XOF",
-            phone: $("#momoPhone").value.trim(),
-            email,
-            items: items.map(cleanItem),
-            shipping
-          });
-          if (result.checkoutUrl) {
-            toast("Redirection vers Wave pour confirmer le paiement…");
-            window.location.href = result.checkoutUrl;
-            return;
-          }
-          button.textContent = "Confirmez sur votre téléphone…";
-          await waitForMobileMoney(result.referenceId, 20, provider);
-          await fulfillPrintOrder(result.referenceId, "momo");
-          recordOrder("momo", result.referenceId);
-          state.cart = [];
-          saveCart();
-          close($("#checkoutModal"));
-          close($("#cartDrawer"));
-          close($("#cartBackdrop"));
-          localStorage.removeItem("cartelia_last_order");
-          toast("Paiement Mobile Money confirmé. Merci !");
-        } else {
-          await startCheckout({ mode: "payment", items: items.map(cleanItem), email });
-        }
-      } catch (err) {
-        toast(err.message || "Erreur de paiement.");
-        button.disabled = false;
-        button.textContent = originalLabel;
-      }
+      await startCheckout();
     });
   }
-
   function parseContacts(raw) {
     return raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
       const parts = line.split(/[,;]/).map(p => p.trim());
@@ -991,7 +1029,7 @@
     const checkout = $("#confirmCheckout");
     const subscribe = $("#subscribeBiz");
     if (paymentEnabled()) {
-      notice.textContent = "Vous serez redirigé vers la page de paiement sécurisée (FedaPay). Aucun montant n'est débité avant confirmation.";
+      notice.textContent = "Paiement sécurisé KkiaPay (Mobile Money / carte). Aucun montant n'est débité avant confirmation.";
       checkout.textContent = "Payer maintenant";
       subscribe.textContent = "S'abonner — 350 000 F CFA/an";
     } else {

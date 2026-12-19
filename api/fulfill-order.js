@@ -1,8 +1,8 @@
 /* ============================================================
-   Cartelia — Finalisation après paiement : commande Gelato
+   Cartelia - Finalisation après paiement : commande Gelato
 
    Accepte deux moyens de paiement :
-   - card  : vérification de la transaction FedaPay
+   - card  : vérification de la transaction KkiaPay
    - momo  : vérification du statut enregistré par le webhook MoMo
 
    Puis transmet les cartes imprimées à Gelato v4.
@@ -21,27 +21,35 @@ module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ error: "Méthode non autorisée." });
 
-  if (!process.env.GELATO_API_KEY) {
-    return res.status(503).json({ error: "Gelato non configuré (GELATO_API_KEY manquante)." });
-  }
-
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     const method = body.paymentMethod === "momo" ? "momo" : "card";
 
     if (method === "card") {
-      const secret = process.env.FEDAPAY_SECRET_KEY || "";
-      if (!secret) return res.status(503).json({ error: "FedaPay non configuré." });
-      const txId = String(body.sessionId || body.transactionId || body.referenceId || "").replace(/[^0-9]/g, "");
-      if (!txId) return res.status(400).json({ error: "Identifiant de transaction FedaPay manquant." });
-      const env = (process.env.FEDAPAY_ENV || "sandbox").toLowerCase();
-      const base = env === "live" ? "https://api.fedapay.com/v1" : "https://sandbox-api.fedapay.com/v1";
-      const r = await fetch(`${base}/transactions/${txId}`, { headers: { Authorization: `Bearer ${secret}` } });
+      const publicKey = process.env.KKIAPAY_PUBLIC_KEY || process.env.NEXT_PUBLIC_KKIAPAY_KEY || "";
+      const privateKey = process.env.KKIAPAY_PRIVATE_KEY || "";
+      const secretKey = process.env.KKIAPAY_SECRET || "";
+      if (!privateKey || !publicKey || !secretKey) {
+        return res.status(503).json({ error: "KkiaPay non configuré (clés manquantes)." });
+      }
+      const txId = String(body.sessionId || body.transactionId || body.referenceId || "").trim();
+      if (!txId) return res.status(400).json({ error: "Identifiant de transaction KkiaPay manquant." });
+      const sandbox = String(process.env.KKIAPAY_SANDBOX || "true").toLowerCase() === "true";
+      const base = sandbox ? "https://api-sandbox.kkiapay.me" : "https://api.kkiapay.me";
+      const r = await fetch(`${base}/api/v1/transactions/status`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": publicKey,
+          "x-private-key": privateKey,
+          "x-secret-key": secretKey
+        },
+        body: JSON.stringify({ transactionId: txId })
+      });
       const data = await r.json().catch(() => ({}));
-      const tx = data["v1/transaction"] || data.transaction || data;
-      if (!r.ok) return res.status(502).json({ error: "Vérification FedaPay impossible." });
-      if (String(tx.status || "").toLowerCase() !== "approved") {
-        return res.status(402).json({ error: "Paiement FedaPay non confirmé." });
+      if (!r.ok) return res.status(502).json({ error: "Vérification KkiaPay impossible.", detail: data });
+      if (String(data.status || "").toUpperCase() !== "SUCCESS") {
+        return res.status(402).json({ error: "Paiement KkiaPay non confirmé.", status: data.status || null });
       }
     } else {
       const referenceId = String(body.referenceId || "");
@@ -58,6 +66,9 @@ module.exports = async function handler(req, res) {
     );
     if (!printItems.length) {
       return res.status(200).json({ skipped: true, reason: "Aucune carte imprimée à produire." });
+    }
+    if (!process.env.GELATO_API_KEY) {
+      return res.status(503).json({ error: "Gelato non configuré (GELATO_API_KEY manquante)." });
     }
 
     const ship = body.shipping || {};

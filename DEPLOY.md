@@ -6,12 +6,12 @@ Ce guide part du dossier tel qu’il est : **aucune installation locale n’est 
 
 ## 0. Ce qui est prêt dans le projet
 
-- `api/create-checkout-session.js` → FedaPay (carte / Mobile Money, moyen principal)
+- `api/create-checkout-session.js` → KkiaPay (carte / Mobile Money, moyen principal)
 - `api/upload-artwork.js` → upload du visuel vers Supabase Storage
 - `api/fulfill-order.js` → commande Gelato après paiement confirmé
 - `api/momo-*.js` → Mobile Money (optionnel)
 - `lib/momo-lib.js` → code partagé, **volontairement hors de `api/`** (sinon Vercel le traiterait comme une fonction et le déploiement échouerait)
-- `package.json` → dépendance `fedapay`
+- `package.json` → dépendance `kkiapay`
 
 `.vercelignore` empêche les fichiers `.env*` d’être envoyés sur Vercel.
 
@@ -25,7 +25,7 @@ Le dossier n’est pas encore un dépôt Git. Sur ton PC :
 cd "C:\Users\ADMIN\Documents\Projet par défaut"
 git init
 git add .
-git commit -m "Cartelia - FedaPay, Gelato, Mobile Money, PWA"
+git commit -m "Cartelia - KkiaPay, Gelato, Mobile Money, PWA"
 ```
 
 Crée ensuite un dépôt vide sur https://github.com/new (sans README ni licence), puis :
@@ -66,8 +66,8 @@ Dans **Project → Settings → Environment Variables**, ajoute **toutes** ces v
 
 | Variable | Valeur |
 |---|---|
-| `FEDAPAY_SECRET_KEY` | `cle-de-test` (puis `cle-live` en production) |
-| `FEDAPAY_WEBHOOK_SECRET` | `secret-de-signature` (secret récupéré après création du webhook, voir étape 7) |
+| `KKIAPAY_PRIVATE_KEY` | `cle-de-test` (puis `cle-live` en production) |
+| `KKIAPAY_SECRET` | `secret-de-signature` (secret récupéré après création du webhook, voir étape 7) |
 | `PUBLIC_SITE_URL` | `https://cartelia-xxxx.vercel.app` **sans slash final** |
 | `SUPABASE_URL` | `https://xxxx.supabase.co` |
 | `SUPABASE_SERVICE_ROLE_KEY` | `cle-service-role` |
@@ -90,7 +90,7 @@ Pour Mobile Money (uniquement si tu actives l’option) :
 | `ORANGE_PAYMENT_URL`, `ORANGE_STATUS_URL_TEMPLATE`, `ORANGE_API_KEY` | si Orange Money |
 | `WAVE_PAYMENT_URL`, `WAVE_STATUS_URL_TEMPLATE`, `WAVE_API_KEY` | si Wave |
 
-⚠️ **Ne jamais mettre ces valeurs dans `config.js`** : seul le navigateur y a accès. La clé secrète FedaPay reste côté serveur.
+⚠️ **Ne jamais mettre ces valeurs dans `config.js`** : seul le navigateur y a accès. La clé secrète KkiaPay reste côté serveur.
 
 Après ajout des variables, **Redeploy** le projet (Deployments → ⋮ → Redeploy).
 
@@ -121,7 +121,7 @@ window.CARTELIA_CONFIG = {
   momoEndpoint: "https://cartelia-xxxx.vercel.app/api/momo-payment",
   momoStatusEndpoint: "https://cartelia-xxxx.vercel.app/api/momo-status",
   momoCurrency: "EUR",
-  fedapayPublishableKey: "",
+  kkiapayPublishableKey: "",
   siteUrl: "https://cartelia-xxxx.vercel.app"
 };
 ```
@@ -140,11 +140,11 @@ Puis `git add config.js index.html && git commit && git push` pour redéployer.
 
 1. Ouvre `https://cartelia-xxxx.vercel.app`
 2. Crée une carte → **Ajouter au panier**
-3. **`Confirmer (démo)`** doit être devenu **« Payer avec FedaPay »**
+3. **`Confirmer (démo)`** doit être devenu **« Payer avec KkiaPay »**
 4. Renseigne l’e-mail et, pour une carte imprimée, l’adresse de livraison
-5. Paie avec `les numéros de test FedaPay (sandbox)`, n’importe quelle date future et CVC
+5. Paie avec `les numéros de test KkiaPay (sandbox)`, n’importe quelle date future et CVC
 6. Tu dois revenir sur `?paid=1&session_id=...`, voir « Paiement confirmé » et le panier vidé
-7. Vérifie dans FedaPay Dashboard → **Payments** que le paiement de test apparaît
+7. Vérifie dans KkiaPay Dashboard → **Payments** que le paiement de test apparaît
 8. Vérifie dans Supabase → **Storage** que le visuel a été uploadé
 9. Vérifie dans Gelato que la commande de test est créée (les tests ne sont pas expédiés)
 
@@ -154,19 +154,19 @@ Annuler un paiement doit conserver le panier (`?canceled=1`).
 
 ## 7. Passer en production
 
-1. FedaPay : remplace `cle-de-test` par `cle-live`, complète les informations du compte
+1. KkiaPay : remplace `cle-de-test` par `cle-live`, complète les informations du compte
 2. Crée le **webhook** :
-   - Dashboard FedaPay → **Developers → Webhooks → Add endpoint**
-   - URL : `https://cartelia-xxxx.vercel.app/api/fedapay-webhook`
+   - Dashboard KkiaPay → **Developers → Webhooks → Add endpoint**
+   - URL : `https://cartelia-xxxx.vercel.app/api/kkiapay-webhook`
    - Événements : `transaction.approved`, `transaction.approved`, `transaction.canceled`, `transaction.declined`
-   - Récupère le **signing secret** (`secret-de-signature`) et mets-le dans `FEDAPAY_WEBHOOK_SECRET`
+   - Récupère le **signing secret** (`secret-de-signature`) et mets-le dans `KKIAPAY_SECRET`
    - Redéploie Vercel
-   - Vérifie dans Supabase → **Table editor → fedapay_payments** qu’une ligne apparaît après un paiement de test
+   - Vérifie dans Supabase → **Table editor → kkiapay_payments** qu’une ligne apparaît après un paiement de test
 3. Gelato : passe en clé live et vérifie le `GELATO_PRODUCT_UID`
 4. MTN / Orange / Wave : environnement `production`, devise locale, callback HTTPS
 5. Ajoute ton domaine personnalisé dans Vercel → **Settings → Domains**, puis mets à jour `PUBLIC_SITE_URL`
 
-⚠️ Le retour `?paid=1` n’est qu’un retour navigateur : en production, c’est le webhook (`api/fedapay-webhook.js`) qui enregistre la preuve de paiement dans `fedapay_payments`. La fonction `fulfill-order.js` revérifie aussi la session auprès de FedaPay avant de lancer l’impression.
+⚠️ Le retour `?paid=1` n’est qu’un retour navigateur : en production, c’est le webhook (`api/kkiapay-webhook.js`) qui enregistre la preuve de paiement dans `kkiapay_payments`. La fonction `fulfill-order.js` revérifie aussi la session auprès de KkiaPay avant de lancer l’impression.
 
 ---
 

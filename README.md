@@ -2,7 +2,7 @@
 
 Application web (PWA) pour créer des cartes de vœux **digitales et imprimées**, vendues à des **particuliers** et à des **entreprises**.
 
-Paiement par **carte / Mobile Money (FedaPay), moyen principal**, et **Mobile Money en option** (MTN, Orange, Wave). Impression à la demande via **Gelato**, sans stock. Prête à être empaquetée pour le **Google Play Store** via Capacitor.
+Paiement par **carte / Mobile Money (KkiaPay), moyen principal**, et **Mobile Money en option** (MTN, Orange, Wave). Impression à la demande via **Gelato**, sans stock. Prête à être empaquetée pour le **Google Play Store** via Capacitor.
 
 > Ouvre simplement `index.html` dans un navigateur. Aucune installation n’est nécessaire pour tester.
 
@@ -22,10 +22,10 @@ Paiement par **carte / Mobile Money (FedaPay), moyen principal**, et **Mobile Mo
 - Nom, logo, e-mail, message, date d’envoi.
 - Import de contacts (`Nom,email`, un par ligne).
 - Aperçu personnalisé et compteur de contacts.
-- Abonnement 350 000 F CFA/an via FedaPay.
+- Abonnement 350 000 F CFA/an via KkiaPay.
 
 ### Paiements
-- **Carte / Mobile Money** : FedaPay, sélectionné par défaut, clé secrète côté serveur uniquement.
+- **Carte / Mobile Money** : KkiaPay, sélectionné par défaut, clé secrète côté serveur uniquement.
 - **Mobile Money** : option secondaire avec choix de l’opérateur (MTN, Orange Money ou Wave), demande de paiement sur le téléphone puis vérification du statut.
 - Mode démo automatique tant que les endpoints ne sont pas configurés.
 
@@ -70,15 +70,15 @@ window.CARTELIA_CONFIG = {
 
 Tant qu’un endpoint est vide, la fonction correspondante reste en démo.
 
-Copie `.env.example` vers `.env.local` et renseigne les variables (FedaPay, Supabase, Gelato, MoMo).
+Copie `.env.example` vers `.env.local` et renseigne les variables (KkiaPay, Supabase, Gelato, MoMo).
 
 ### Supabase
 Exécute `supabase-setup.sql` dans l’éditeur SQL de ton projet. Cela crée :
 - le bucket public `cartelia-artwork`,
 - la table `momo_payments` pour suivre les paiements Mobile Money.
 
-### FedaPay
-- Clé de test `cle-de-test`, carte de test `les numéros de test FedaPay (sandbox)`.
+### KkiaPay
+- Clé de test `cle-de-test`, carte de test `les numéros de test KkiaPay (sandbox)`.
 - Succès : `?paid=1&session_id={CHECKOUT_SESSION_ID}`.
 - En production, ajoute un webhook `transaction.approved`.
 
@@ -120,8 +120,8 @@ APPSTORE.md                       Guide App Store
 DISTRIBUTION.md                   Stratégie multi-boutiques et limites
 STORE_LISTING.md                  Fiches FR/EN prêtes à copier
 supabase-setup.sql                SQL Supabase
-api/create-checkout-session.js    Paiement FedaPay (transaction + lien)
-api/fedapay-webhook.js             Preuve de paiement FedaPay (signature vérifiée)
+api/create-checkout-session.js    Paiement KkiaPay (transaction + lien)
+api/kkiapay-webhook.js             Preuve de paiement KkiaPay (signature vérifiée)
 api/upload-artwork.js             Upload Supabase Storage
 api/fulfill-order.js              Commande Gelato
 api/momo-payment.js               Initiation MoMo
@@ -157,7 +157,7 @@ Il faut de la prospection : l’application ne vend pas toute seule.
 - **iOS** : `APPSTORE.md`, icône 1024 et captures dans `appstore/`.
 - **Autres boutiques** (Amazon, Huawei, Samsung) : voir `DISTRIBUTION.md`.
 
-⚠️ Google et Apple exigent leur paiement intégré pour les **cartes digitales** vendues dans une app native. FedaPay reste valable sur le web et pour les **cartes imprimées**. Voir `DISTRIBUTION.md` pour les stratégies possibles.
+⚠️ Google et Apple exigent leur paiement intégré pour les **cartes digitales** vendues dans une app native. KkiaPay reste valable sur le web et pour les **cartes imprimées**. Voir `DISTRIBUTION.md` pour les stratégies possibles.
 
 ---
 
@@ -166,10 +166,10 @@ Il faut de la prospection : l’application ne vend pas toute seule.
 - Je ne peux pas créer tes comptes de boutiques, signer les bundles ni soumettre les applications à leur place.
 - La publication iOS demande un Mac, Xcode et un compte Apple Developer payant.
 - L’interface est en français ; les fiches de stores sont fournies en français et en anglais (`STORE_LISTING.md`).
-- FedaPay, Gelato et Mobile Money ont chacun des pays pris en charge : vérifie-les avant de promettre une couverture mondiale.
+- KkiaPay, Gelato et Mobile Money ont chacun des pays pris en charge : vérifie-les avant de promettre une couverture mondiale.
 - Le suivi MoMo utilise Supabase comme base légère ; une vraie base de commandes serait à ajouter pour scaler.
-- Vérifie toujours le statut côté serveur avant de livrer (déjà fait pour MoMo et FedaPay).
-- Le webhook FedaPay est en place ; pense à renseigner `FEDAPAY_WEBHOOK_SECRET` et à l’activer dans le dashboard FedaPay.
+- Vérifie toujours le statut côté serveur avant de livrer (déjà fait pour MoMo et KkiaPay).
+- Le webhook KkiaPay est en place ; pense à renseigner `KKIAPAY_SECRET` et à l’activer dans le dashboard KkiaPay.
 
 ---
 

@@ -19,10 +19,10 @@ create table if not exists public.momo_payments (
 -- La clé service_role contourne RLS : on active tout de même RLS pour la sécurité.
 alter table public.momo_payments enable row level security;
 
--- Preuves de paiement FedaPay (webhook). Le retour navigateur ne fait pas foi.
-create table if not exists public.fedapay_payments (
+-- Preuves de paiement KkiaPay (webhook). Le retour navigateur ne fait pas foi.
+create table if not exists public.kkiapay_payments (
   transaction_id text primary key,
-  provider text default 'fedapay',
+  provider text default 'kkiapay',
   reference text,
   status text,
   amount bigint,
@@ -32,9 +32,9 @@ create table if not exists public.fedapay_payments (
   metadata jsonb default '{}'::jsonb,
   updated_at timestamptz
 );
-create index if not exists fedapay_payments_status_idx
-  on public.fedapay_payments (status);
-alter table public.fedapay_payments enable row level security;
+create index if not exists kkiapay_payments_status_idx
+  on public.kkiapay_payments (status);
+alter table public.kkiapay_payments enable row level security;
 
 -- Crée le bucket public pour les visuels d’impression.
 insert into storage.buckets (id, name, public)
